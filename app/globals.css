@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --background: 220 28% 6%;
+  --foreground: 185 35% 92%;
+  --card: 220 24% 9%;
+  --card-foreground: 185 35% 92%;
+  --primary: 186 89% 54%;
+  --primary-foreground: 220 30% 8%;
+  --secondary: 155 34% 18%;
+  --secondary-foreground: 165 56% 88%;
+  --muted: 218 18% 16%;
+  --muted-foreground: 190 14% 68%;
+  --accent: 42 85% 55%;
+  --accent-foreground: 226 31% 7%;
+  --destructive: 0 84% 61%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 190 22% 20%;
+  --input: 190 22% 20%;
+  --ring: 186 89% 54%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 9rem),
+    linear-gradient(135deg, #05090d 0%, #08121a 38%, #140f11 100%);
+  color: hsl(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.28);
+  color: white;
+}
+
+.cyber-grid {
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.82), transparent 76%);
+}
+
+.cinematic-shell::before,
+.cinematic-shell::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 20;
+  height: 7vh;
+  pointer-events: none;
+  background: #020405;
+}
+
+.cinematic-shell::before {
+  top: 0;
+}
+
+.cinematic-shell::after {
+  bottom: 0;
+}
+
+.cinematic-noise {
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.06) 0,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.city-scan {
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(2, 6, 9, 0.96), rgba(2, 6, 9, 0)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(34, 211, 238, 0.14) 0 1px,
+      transparent 1px 54px
+    );
+}
+
+.glass-panel {
+  background:
+    linear-gradient(180deg, rgba(18, 30, 39, 0.88), rgba(7, 11, 16, 0.94)),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.08), transparent 36%, rgba(245, 158, 11, 0.06));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 70px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.cinematic-monitor {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -28px 60px rgba(0, 0, 0, 0.24),
+    0 40px 110px rgba(0, 0, 0, 0.55),
+    0 0 44px rgba(34, 211, 238, 0.14);
+}
+
+.threat-text {
+  color: #fb7185;
+  text-shadow: 0 0 18px rgba(248, 113, 113, 0.38);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
