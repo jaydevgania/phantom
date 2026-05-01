@@ -21,6 +21,9 @@ export function ClientOtpGate() {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -28,27 +31,74 @@ export function ClientOtpGate() {
     if (cached) setVerified(true);
   }, []);
 
-  function handleSendOtp() {
+  async function handleSendOtp() {
     setError("");
+    setStatus("");
     const phoneValid = /^\d{10}$/.test(phone);
     if (!phoneValid) {
       setError("Enter a valid 10-digit phone number.");
       return;
     }
-    setStep("otp");
+    setSending(true);
+    try {
+      const response = await fetch("/api/otp/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone })
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error ?? "OTP could not be sent.");
+      }
+      setStatus("OTP sent. Check your SMS.");
+      setStep("otp");
+    } catch (nextError) {
+      setError(
+        nextError instanceof Error ? nextError.message : "OTP could not be sent."
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
-  function handleVerify() {
+  async function handleVerify() {
     setError("");
-    const otpValid = /^\d{4}$/.test(otp);
+    setStatus("");
+    const otpValid = /^\d{6}$/.test(otp);
     if (!otpValid) {
-      setError("Enter a valid 4-digit OTP.");
+      setError("Enter a valid 6-digit OTP.");
       return;
     }
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, "true");
+    setVerifying(true);
+    try {
+      const response = await fetch("/api/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, code: otp })
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error ?? "OTP verification failed.");
+      }
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(STORAGE_KEY, "true");
+      }
+      setVerified(true);
+    } catch (nextError) {
+      setError(
+        nextError instanceof Error
+          ? nextError.message
+          : "OTP verification failed."
+      );
+    } finally {
+      setVerifying(false);
     }
-    setVerified(true);
   }
 
   function handleLogout() {
@@ -58,6 +108,7 @@ export function ClientOtpGate() {
     setPhone("");
     setOtp("");
     setStep("phone");
+    setStatus("");
     setVerified(false);
   }
 
@@ -90,7 +141,7 @@ export function ClientOtpGate() {
               Verify your phone
             </CardTitle>
             <CardDescription>
-              Demo OTP login for the client panel. Any 10 digits + any 4-digit OTP.
+              Real SMS OTP login via Twilio Verify.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -114,23 +165,29 @@ export function ClientOtpGate() {
 
             {step === "otp" ? (
               <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-slate-200">
-                  4-digit OTP
-                </span>
+                  <span className="mb-2 block text-sm font-semibold text-slate-200">
+                    6-digit OTP
+                  </span>
                 <div className="flex items-center gap-3 rounded-md border border-white/10 bg-slate-950/60 px-3">
                   <KeyRound className="size-4 text-cyan-200" />
                   <input
                     value={otp}
                     onChange={(event) =>
-                      setOtp(event.target.value.replace(/\D/g, "").slice(0, 4))
+                      setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                     inputMode="numeric"
-                    placeholder="1234"
+                    placeholder="123456"
                     className="h-12 flex-1 bg-transparent text-lg font-semibold text-white outline-none"
                   />
                 </div>
               </label>
             ) : null}
+
+              {status ? (
+                <div className="rounded-md border border-emerald-300/25 bg-emerald-300/10 px-3 py-2 text-sm text-emerald-100">
+                  {status}
+                </div>
+              ) : null}
 
             {error ? (
               <div className="rounded-md border border-red-300/25 bg-red-300/10 px-3 py-2 text-sm text-red-100">
@@ -139,14 +196,14 @@ export function ClientOtpGate() {
             ) : null}
 
             {step === "phone" ? (
-              <Button className="w-full" onClick={handleSendOtp}>
+              <Button className="w-full" onClick={handleSendOtp} disabled={sending}>
                 <ShieldCheck className="size-4" />
-                Send OTP
+                {sending ? "Sending OTP..." : "Send OTP"}
               </Button>
             ) : (
-              <Button className="w-full" onClick={handleVerify}>
+              <Button className="w-full" onClick={handleVerify} disabled={verifying}>
                 <ShieldCheck className="size-4" />
-                Verify & Continue
+                {verifying ? "Verifying..." : "Verify & Continue"}
               </Button>
             )}
           </CardContent>
